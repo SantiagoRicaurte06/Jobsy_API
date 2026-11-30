@@ -123,9 +123,13 @@ func (c *HvExperienciasController) GetAll() {
 	l, err := models.GetAllHvExperiencias(query, fields, sortby, order, offset, limit)
 	if err != nil {
 		logs.Error(err)
-		c.Data["json"] = map[string]interface{}{"success": false, "status": 400, "message": "Error en el servicio GetAll: no se encontro el ID", "data": nil}
+		c.Data["json"] = map[string]interface{}{"success": false, "status": 500, "message": "Error en el servicio GetAll", "data": nil}
 	} else {
-		c.Data["json"] = map[string]interface{}{"success": true, "status": 200, "message": "Consulta exitosa", "data": l}
+		if l == nil {
+			c.Data["json"] = map[string]interface{}{"success": true, "status": 200, "message": "Consulta exitosa", "data": []interface{}{}}
+		} else {
+			c.Data["json"] = map[string]interface{}{"success": true, "status": 200, "message": "Consulta exitosa", "data": l}
+		}
 	}
 	c.ServeJSON()
 }
@@ -143,6 +147,8 @@ func (c *HvExperienciasController) Put() {
 	id, _ := strconv.Atoi(idStr)
 	v := models.HvExperiencias{Id: id}
 	if err := json.Unmarshal(c.Ctx.Input.RequestBody, &v); err == nil {
+		// El id de la ruta manda: sin esto, un Id en el cuerpo actualizaba otra fila.
+		v.Id = id
 		if err := models.UpdateHvExperienciasById(&v); err == nil {
 			c.Ctx.Output.SetStatus(200)
 			c.Data["json"] = map[string]interface{}{"success": true, "status": 200, "message": "Actualizado exitoso", "data": v}

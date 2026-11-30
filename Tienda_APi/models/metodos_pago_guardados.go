@@ -14,7 +14,7 @@ type MetodosPagoGuardados struct {
 	Id            int         `orm:"column(id_metodos_pago_guardados);pk;auto"`
 	IdUsuarios    int         `orm:"column(id_usuarios)"`
 	IdMetodoPago  *MetodoPago `orm:"column(id_metodo_pago);rel(fk)"`
-	Alias         string      `orm:"column(alias);null"`
+	Alias         *string     `orm:"column(alias);null"`
 	NumeroCuenta  string      `orm:"column(numero_cuenta)"`
 	IdTipoCuenta  int         `orm:"column(id_tipo_cuenta)"`
 	EsPrincipal   bool        `orm:"column(es_principal)"`
@@ -45,9 +45,7 @@ func GetMetodosPagoGuardadosById(id int) (v *MetodosPagoGuardados, err error) {
 	o := orm.NewOrm()
 	v = &MetodosPagoGuardados{Id: id}
 	if err = o.Read(v); err == nil {
-		o.LoadRelated(v, "IdUsuarios")
 		o.LoadRelated(v, "IdMetodoPago")
-		o.LoadRelated(v, "IdTipoCuenta")
 		return v, nil
 	}
 	return nil, err

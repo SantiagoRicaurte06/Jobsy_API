@@ -16,11 +16,11 @@ type DocumentosUsuario struct {
 	IdTipo        int       `orm:"column(id_tipo)"`
 	UrlArchivo    string    `orm:"column(url_archivo)"`
 	IdEstado      int       `orm:"column(id_estado)"`
-	Notas         string    `orm:"column(notas);null"`
+	Notas         *string   `orm:"column(notas);null"`
 	Activo        bool      `orm:"column(activo)"`
 	CreadoEn      time.Time `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
 	ActualizadoEn time.Time `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
-	VerificadoEn  time.Time `orm:"column(verificado_en);type(timestamp without time zone);null"`
+	VerificadoEn  *time.Time `orm:"column(verificado_en);type(timestamp without time zone);null"`
 }
 
 func (t *DocumentosUsuario) TableName() string {
@@ -45,9 +45,6 @@ func GetDocumentosUsuarioById(id int) (v *DocumentosUsuario, err error) {
 	o := orm.NewOrm()
 	v = &DocumentosUsuario{Id: id}
 	if err = o.Read(v); err == nil {
-		o.LoadRelated(v, "IdUsuarios")
-		o.LoadRelated(v, "IdTipo")
-		o.LoadRelated(v, "IdEstado")
 		return v, nil
 	}
 	return nil, err

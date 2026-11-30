@@ -16,7 +16,7 @@ type SaldoJobsy struct {
 	SaldoDisponible float64   `orm:"column(saldo_disponible)"`
 	TotalGanado     float64   `orm:"column(total_ganado)"`
 	TotalRetirado   float64   `orm:"column(total_retirado)"`
-	ProximoPago     time.Time `orm:"column(proximo_pago);type(date);null"`
+	ProximoPago     *time.Time `orm:"column(proximo_pago);type(date);null"`
 	Activo          bool      `orm:"column(activo)"`
 	CreadoEn        time.Time `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
 	ActualizadoEn   time.Time `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
@@ -44,7 +44,6 @@ func GetSaldoJobsyById(id int) (v *SaldoJobsy, err error) {
 	o := orm.NewOrm()
 	v = &SaldoJobsy{Id: id}
 	if err = o.Read(v); err == nil {
-		o.LoadRelated(v, "IdUsuarios")
 		return v, nil
 	}
 	return nil, err

@@ -17,7 +17,7 @@ type HorariosAgendados struct {
 	IdTurno          int             `orm:"column(id_turno)"`
 	HoraInicio       string          `orm:"column(hora_inicio)"`
 	HoraFin          string          `orm:"column(hora_fin)"`
-	Nota             string          `orm:"column(nota);null"`
+	Nota             *string         `orm:"column(nota);null"`
 	Activo           bool            `orm:"column(activo)"`
 	CreadoEn         time.Time       `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
 	ActualizadoEn    time.Time       `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
@@ -46,8 +46,6 @@ func GetHorariosAgendadosById(id int) (v *HorariosAgendados, err error) {
 	v = &HorariosAgendados{Id: id}
 	if err = o.Read(v); err == nil {
 		o.LoadRelated(v, "IdContrataciones")
-		o.LoadRelated(v, "IdDiaSemana")
-		o.LoadRelated(v, "IdTurno")
 		return v, nil
 	}
 	return nil, err
