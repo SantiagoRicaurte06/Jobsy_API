@@ -27,6 +27,9 @@ func init() {
 				&controllers.ReporteMensajesController{},
 			),
 		),
+
+		// Solo insertar y listar: la bitacora no se edita ni se borra.
+		beego.NSRouter("/auditoria", &controllers.AuditoriaController{}, "post:Post;get:GetAll"),
 	)
 	beego.AddNamespace(ns)
 }
