@@ -19,6 +19,8 @@ type PerfilesEmpleado struct {
 	TarifaHora         *float64  `orm:"column(tarifa_hora);null"`
 	TarifaNegociable   bool      `orm:"column(tarifa_negociable)"`
 	IdModalidadTrabajo int       `orm:"column(id_modalidad_trabajo))"`
+	// Modalidades son todas las elegidas (nombres del front, separados por coma).
+	Modalidades        string    `orm:"column(modalidades)"`
 	IdTurnoPreferido   int       `orm:"column(id_turno_preferido)"`
 	DistanciaMaxKm     *int      `orm:"column(distancia_max_km);null"`
 	BarrioZona         *string   `orm:"column(barrio_zona);null"`
