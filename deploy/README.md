@@ -30,6 +30,7 @@ nano .env                  # dominio, URL del front y claves (openssl rand -base
 docker compose up -d --build
 docker compose ps          # todo "running"; mid y db "healthy"
 curl https://api.tudominio.com/api/salud
+docker compose exec -T mid sh -s < verificar-salud.sh   # MID y las 7 APIs
 ```
 
 La primera vez Postgres carga `initdb/` (esquema y datos de ejemplo) y crea el usuario
@@ -53,6 +54,50 @@ Cada migracion nueva se aplica a mano:
 docker compose exec -T db psql -U postgres -d jobsy_api -v ON_ERROR_STOP=1 < cambio.sql
 ```
 
+## Datos: produccion y demostracion
+
+| Conjunto | Archivos | Se carga |
+|---|---|---|
+| Esquema | `initdb/01_jobsy.sql`, `02_usuarios.sql` y cambios `04`-`20` | siempre, al crear el volumen |
+| Catalogos de produccion | `initdb/01_jobsy_catalogos.sql` (estados, tipos, roles, especialidades, metodos de pago...) | siempre; idempotente |
+| Demostracion | `demo/01_demo_base.sql` (laura, carlos, vale y sus ofertas, pedidos...), `demo/02_horarios.sql`, `demo/03_casos_estados.sql` (admin de demo, 50 empleados, un pedido por estado, reportes resuelto/cerrado con historial, notificaciones) | solo con `JOBSY_DEMO=1` al crear el volumen, o a mano: `docker compose exec -T db sh /demo/cargar.sh` |
+
+La demo es idempotente (cada archivo se omite si ya se cargo) y no trae contrasenas: en
+desarrollo las crea `MID_JOBSY/cmd/sembrar-credenciales` con la clave que se le pase.
+Evidencia de carga en base limpia: `docs/evidencia-datos-iniciales.md`.
+
+## Pruebas de recorrido
+
+`deploy/pruebas/recorridos.py` (Python 3, sin dependencias) recorre contra el MID: registro y
+perfil; oferta, postulacion y contratacion; compra y reembolso demo; reporte, respuesta y
+resolucion. Con `--solo-persistencia`, tras reiniciar, comprueba que lo creado sigue ahi.
+Necesita la demo cargada y sus credenciales sembradas. Resultados: `docs/evidencia-recorridos.md`.
+
+## Retencion de la bitacora (purga controlada)
+
+`soporte.auditoria` es de solo insercion: nadie puede editar ni borrar filas, tampoco
+`jobsy_app`. Las filas vencidas solo se suprimen con `soporte.purgar_auditoria`
+(`initdb/19_purga_auditoria.sql`), que ejecuta `postgres`:
+
+```bash
+# 1. Cuantas filas se irian (el plazo lo fija el area legal; la politica dice "hasta 3 anios")
+docker compose exec -T db psql -U postgres -d jobsy_api -c   "SELECT count(*), min(creado_en), max(creado_en) FROM soporte.auditoria WHERE creado_en < (now() AT TIME ZONE 'UTC') - interval '3 years'"
+# 2. Respaldo previo (opcional, recomendado)
+docker compose exec -T db pg_dump -U postgres -d jobsy_api -t soporte.auditoria > auditoria-$(date +%Y%m%d).sql
+# 3. Purga: devuelve las filas borradas
+docker compose exec -T db psql -U postgres -d jobsy_api -c "SELECT soporte.purgar_auditoria(interval '3 years')"
+# 4. Constancia
+docker compose exec -T db psql -U postgres -d jobsy_api -c   "SELECT creado_en, detalle FROM soporte.auditoria WHERE accion = 'purga_auditoria' ORDER BY creado_en DESC LIMIT 5"
+```
+
+- Solo borra filas con `creado_en` anterior al corte. Rechaza plazos menores de 1 año.
+- `jobsy_app` recibe `permission denied` al ejecutarla y el trigger le rechaza cualquier `DELETE`.
+- Cada purga deja una fila `purga_auditoria` con plazo, corte, rango purgado (`desde`, `hasta`), cantidad y ejecutor.
+- Sin decision legal sobre reclamaciones abiertas, la funcion no excluye filas: antes de purgar, confirmar que
+  ninguna reclamacion vigente depende de filas anteriores al corte (si alguna depende, ampliar el plazo).
+
+Evidencia de la prueba en base desechable: `docs/evidencia-purga-auditoria.md`.
+
 ## Operacion
 
 | Que | Comando |
@@ -68,8 +113,8 @@ usuarios estan en el volumen `archivos_mid`: tambien entran en el backup.
 
 ## Pendiente antes de abrirlo al publico
 
-- `initdb/01_jobsy.sql` trae datos de ejemplo (usuarios laura, carlos, vale...). Quitarlos
-  si la base de produccion debe arrancar vacia.
-- Las credenciales de esos usuarios solo las crea `sembrar-credenciales`, que es de desarrollo.
+- La base de produccion arranca **sin usuarios**: solo esquema y catalogos. El primer
+  administrador se registra desde el front y se le asigna el rol a mano:
+  `UPDATE core.usuarios SET id_roles_usuarios = 1 WHERE correo = '...';`
 - La pasarela de pago necesita `MID_SECRETO_PASARELA` y que el proveedor apunte a
   `https://<DOMINIO_API>`.

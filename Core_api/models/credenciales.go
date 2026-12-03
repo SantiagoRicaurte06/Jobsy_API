@@ -23,9 +23,12 @@ type Credenciales struct {
 	Bloqueado        bool       `orm:"column(bloqueado)"`
 	Activo           bool       `orm:"column(activo)"`
 	// VersionSesion la firma el MID en el token; subirla revoca las sesiones abiertas.
-	VersionSesion    int        `orm:"column(version_sesion)"`
-	CreadoEn         time.Time  `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
-	ActualizadoEn    time.Time  `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
+	VersionSesion int `orm:"column(version_sesion)"`
+	// CodigosRecuperacion son los SHA-256 de los codigos de un solo uso del
+	// doble factor, separados por comas (Front#110).
+	CodigosRecuperacion string    `orm:"column(codigos_recuperacion)"`
+	CreadoEn            time.Time `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
+	ActualizadoEn       time.Time `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
 }
 
 func (t *Credenciales) TableName() string {

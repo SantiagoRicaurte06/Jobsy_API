@@ -11,12 +11,14 @@ import (
 )
 
 type Reportes struct {
-	Id            int       `orm:"column(id_reportes);pk;auto"`
-	IdUsuarios    int       `orm:"column(id_usuarios)"`
-	IdTipo        int       `orm:"column(id_tipo)"`
-	Descripcion   string    `orm:"column(descripcion)"`
-	ArchivoUrl    *string   `orm:"column(archivo_url);null"`
-	IdEstado      int       `orm:"column(id_estado);"`
+	Id          int     `orm:"column(id_reportes);pk;auto"`
+	IdUsuarios  int     `orm:"column(id_usuarios)"`
+	IdTipo      int     `orm:"column(id_tipo)"`
+	Descripcion string  `orm:"column(descripcion)"`
+	ArchivoUrl  *string `orm:"column(archivo_url);null"`
+	IdEstado    int     `orm:"column(id_estado);"`
+	// IdAsignado es el agente de soporte responsable (MID#64).
+	IdAsignado    *int      `orm:"column(id_asignado);null"`
 	Activo        bool      `orm:"column(activo)"`
 	CreadoEn      time.Time `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
 	ActualizadoEn time.Time `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
