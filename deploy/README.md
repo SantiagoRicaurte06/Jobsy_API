@@ -66,6 +66,13 @@ La demo es idempotente (cada archivo se omite si ya se cargo) y no trae contrase
 desarrollo las crea `MID_JOBSY/cmd/sembrar-credenciales` con la clave que se le pase.
 Evidencia de carga en base limpia: `docs/evidencia-datos-iniciales.md`.
 
+## Pruebas de recorrido
+
+`deploy/pruebas/recorridos.py` (Python 3, sin dependencias) recorre contra el MID: registro y
+perfil; oferta, postulacion y contratacion; compra y reembolso demo; reporte, respuesta y
+resolucion. Con `--solo-persistencia`, tras reiniciar, comprueba que lo creado sigue ahi.
+Necesita la demo cargada y sus credenciales sembradas. Resultados: `docs/evidencia-recorridos.md`.
+
 ## Retencion de la bitacora (purga controlada)
 
 `soporte.auditoria` es de solo insercion: nadie puede editar ni borrar filas, tampoco
