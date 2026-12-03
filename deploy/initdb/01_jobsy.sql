@@ -939,15 +939,12 @@ CREATE INDEX ix_mpg_usuario           ON tienda.metodos_pago_guardados (id_usuar
 --   catalogo.dias_semana                 (idem)
 --   catalogo.modalidades_suscripcion     (idem)
 --
--- QUE NO CUBRE, A PROPOSITO
---   catalogo.estados se siembra en la migracion
---   database/migrations/20260520_221642_estados.go, con 39 filas que incluyen
---   los 18 estados que el resto de servicios necesita. Duplicarlas aqui
---   crearia dos fuentes de verdad que pueden divergir.
---
---   Ojo: esa migracion no compilaba (le faltaba la comilla invertida que
---   cierra el literal de Up), asi que sus INSERT nunca se habian ejecutado.
---   Se corrigio junto con este archivo.
+-- catalogo.estados
+--   Fuente de verdad: Catalogo_api/database/migrations/20260520_221642_estados.go.
+--   initdb no ejecuta migraciones, asi que sus 39 filas se copian en la seccion
+--   "DATOS: semilla minima". Las bases existentes se completan con la migracion
+--   20261202_000000_estados_completos.go o, en Docker, con 08_estados_completos.sql.
+--   Catalogo_api/database/estados_test.go comprueba que todas las listas coinciden.
 --
 -- Si anades una subconsulta nueva a un seed, anade aqui la fila que necesita.
 --
@@ -1077,25 +1074,49 @@ INSERT INTO core.usuarios
     (3, 'Valentina', 'Ospina',   'vale@jobsy.co',   '3007778899', 'Envigado', '1992-01-25',
         2, 'Colombiana', 'https://cdn.jobsy.co/users/vale.jpg',   2);
 
--- ---- catalogo.estados (las 17 parejas que buscan los inserts) ----
+-- ---- catalogo.estados (los 39 de Catalogo_api/database/migrations/20260520_221642_estados.go) ----
+-- El MID resuelve los estados por (contexto, nombre): si falta uno, la operacion da 502.
 INSERT INTO catalogo.estados (contexto, nombre, descripcion) VALUES
-    ('carrito',       'activo',      'Carrito en uso'),
-    ('carrito',       'pagado',      'Carrito ya pagado'),
-    ('certificacion', 'pendiente',   'Certificación por validar'),
-    ('certificacion', 'validado',    'Certificación validada'),
-    ('contratacion',  'activa',      'Contratación en curso'),
-    ('contratacion',  'completada',  'Contratación finalizada'),
-    ('documento',     'pendiente',   'Documento por verificar'),
-    ('documento',     'verificado',  'Documento verificado'),
-    ('oferta',        'activa',      'Oferta publicada y vigente'),
-    ('pago',          'aprobado',    'Pago aprobado'),
-    ('pago',          'pendiente',   'Pago pendiente'),
-    ('pedido',        'pagado',      'Pedido pagado'),
-    ('pedido',        'pendiente',   'Pedido pendiente de pago'),
-    ('postulacion',   'pendiente',   'Postulación pendiente'),
-    ('postulacion',   'revisando',   'Postulación en revisión'),
-    ('reporte',       'abierto',     'Reporte abierto'),
-    ('reporte',       'en_revision', 'Reporte en revisión');
+    ('documento',     'pendiente',   'Documento recibido, pendiente de revisión por el equipo'),
+    ('documento',     'verificado',  'Documento revisado y aprobado correctamente'),
+    ('documento',     'rechazado',   'Documento rechazado por inconsistencias o ilegibilidad'),
+    ('certificacion', 'pendiente',   'Certificación enviada, en espera de validación'),
+    ('certificacion', 'validado',    'Certificación verificada y marcada como válida'),
+    ('certificacion', 'rechazado',   'Certificación no aprobada por la plataforma'),
+    ('oferta',        'activa',      'Oferta publicada y visible para los empleados'),
+    ('oferta',        'pausada',     'Oferta temporalmente ocultada por el empleador'),
+    ('oferta',        'cerrada',     'Oferta cerrada: ya no acepta postulaciones'),
+    ('oferta',        'borrada',     'Oferta eliminada por el empleador o administrador'),
+    ('postulacion',   'pendiente',   'Postulación enviada y en espera de revisión'),
+    ('postulacion',   'revisando',   'El empleador está evaluando activamente la postulación'),
+    ('postulacion',   'aceptado',    'Postulación aprobada, se procede a contratación'),
+    ('postulacion',   'rechazado',   'Postulación no fue aceptada por el empleador'),
+    ('postulacion',   'cancelado',   'El empleado retiró su postulación antes de recibir respuesta'),
+    ('contratacion',  'activa',      'Contratación en curso, servicio siendo prestado'),
+    ('contratacion',  'completada',  'Servicio finalizado correctamente por ambas partes'),
+    ('contratacion',  'cancelada',   'Contratación cancelada antes o durante la prestación'),
+    ('carrito',       'activo',      'Carrito con productos seleccionados pendientes de pago'),
+    ('carrito',       'pagado',      'Carrito procesado y convertido en pedido pagado'),
+    ('carrito',       'abandonado',  'Carrito sin actividad por más de 24 horas'),
+    ('pedido',        'pendiente',   'Pedido generado, en espera de confirmación de pago'),
+    ('pedido',        'pagado',      'Pago confirmado, pedido listo para despacho'),
+    ('pedido',        'enviado',     'Pedido entregado al operador logístico'),
+    ('pedido',        'entregado',   'Pedido recibido satisfactoriamente por el cliente'),
+    ('pedido',        'cancelado',   'Pedido cancelado antes del despacho'),
+    ('pedido',        'reembolsado', 'Pago devuelto al cliente por devolución o inconveniente'),
+    ('pago',          'pendiente',   'Pago iniciado, esperando respuesta de la pasarela'),
+    ('pago',          'procesando',  'Pago en proceso de verificación bancaria'),
+    ('pago',          'aprobado',    'Pago aprobado y fondos debitados exitosamente'),
+    ('pago',          'rechazado',   'Pago rechazado por la entidad financiera'),
+    ('pago',          'reembolsado', 'Monto devuelto al usuario por error o cancelación'),
+    ('suscripcion',   'activa',      'Suscripción vigente con todos los beneficios del plan activos'),
+    ('suscripcion',   'cancelada',   'Suscripción cancelada por el usuario antes de su vencimiento'),
+    ('suscripcion',   'expirada',    'Suscripción vencida sin renovación automática'),
+    ('reporte',       'abierto',     'Reporte registrado, pendiente de atención por soporte'),
+    ('reporte',       'en_revision', 'Un agente de soporte está analizando el caso'),
+    ('reporte',       'respondido',  'El equipo de soporte envió respuesta al usuario'),
+    ('reporte',       'cerrado',     'Caso resuelto y cerrado por soporte o el usuario')
+ON CONFLICT (contexto, nombre) DO NOTHING;
 
 
 -- =====================================================================
