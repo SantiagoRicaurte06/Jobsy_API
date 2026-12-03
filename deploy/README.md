@@ -60,7 +60,7 @@ docker compose exec -T db psql -U postgres -d jobsy_api -v ON_ERROR_STOP=1 < cam
 |---|---|---|
 | Esquema | `initdb/01_jobsy.sql`, `02_usuarios.sql` y cambios `04`-`20` | siempre, al crear el volumen |
 | Catalogos de produccion | `initdb/01_jobsy_catalogos.sql` (estados, tipos, roles, especialidades, metodos de pago...) | siempre; idempotente |
-| Demostracion | `demo/01_demo_base.sql` (laura, carlos, vale y sus ofertas, pedidos...), `demo/02_horarios.sql`, `demo/03_casos_estados.sql` (admin de demo, 50 empleados, un pedido por estado, reportes resuelto/cerrado con historial, notificaciones) | solo con `JOBSY_DEMO=1` al crear el volumen, o a mano: `docker compose exec -T db sh /demo/cargar.sh` |
+| Demostracion | `demo/01_demo_base.sql` (laura, carlos, vale y sus ofertas, pedidos...), `demo/02_horarios.sql`, `demo/03_casos_estados.sql` (admin de demo, 50 empleados, un pedido por estado, reportes resuelto/cerrado con historial, notificaciones), `demo/04_historial_y_resenas.sql` (12 meses de altas para Analíticas, reseñas de producto de compradores válidos) | solo con `JOBSY_DEMO=1` al crear el volumen, o a mano: `docker compose exec -T db sh /demo/cargar.sh` |
 
 La demo es idempotente (cada archivo se omite si ya se cargo) y no trae contrasenas: en
 desarrollo las crea `MID_JOBSY/cmd/sembrar-credenciales` con la clave que se le pase.

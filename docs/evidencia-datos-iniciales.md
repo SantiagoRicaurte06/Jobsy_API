@@ -34,6 +34,17 @@ Catalogo_api/database estados_test.go              -> ok
 ```
 Las FK impiden huérfanos: la carga falla entera si falta una referencia.
 
-## No cubierto (queda para otra iteración)
-- Analíticas con historial de 12 meses: los pedidos de demo cubren solo los últimos 8 días.
-- Reseñas de producto.
+## Historial de 12 meses y reseñas de producto (segunda iteración)
+- `initdb/06_resenas_productos.sql`: una base nueva creada solo con initdb no tenía `tienda.resenas_productos` (solo la creaba la migración de Tienda_APi), así que la tienda fallaba al reseñar.
+- `demo/04_historial_y_resenas.sql`: reparte la fecha de alta de usuarios, ofertas, postulaciones y contrataciones de la demo en los últimos 12 meses (regla fija por id) y añade reseñas verificadas de laura sobre lo que recibió en su pedido entregado.
+
+Verificación sobre `jobsy_limpia` (initdb + demo 01–03), cargando 04 dos veces:
+```
+06 + 10 (initdb)                 -> sin errores
+demo/04 (1.ª)                    -> sin errores
+demo/04 (2.ª)                    -> "historial y resenas de demo ya cargados: se omite"
+resenas_productos                -> 2 (verificadas, compra entregada)
+meses distintos core.usuarios    -> 13
+meses distintos contrataciones   -> 5   (hay pocas filas en la demo base)
+reseñas activas duplicadas       -> 0
+```
