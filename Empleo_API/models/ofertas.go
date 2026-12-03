@@ -29,6 +29,8 @@ type Ofertas struct {
 	Ciudad             string          `orm:"column(ciudad)"`
 	TarifaHora         float64         `orm:"column(tarifa_hora)"`
 	TarifaJornada      *float64        `orm:"column(tarifa_jornada);null"`
+	// PeriodoPago dice a que periodo corresponde TarifaHora: hora, quincena o mes.
+	PeriodoPago        string          `orm:"column(periodo_pago)"`
 	HorarioDescripcion *string         `orm:"column(horario_descripcion);null"`
 	IdModalidadTrabajo int             `orm:"column(id_modalidad_trabajo)"`
 	InsumosCliente     bool            `orm:"column(insumos_cliente)"`
@@ -56,6 +58,7 @@ func init() {
 // AddOfertas insert a new Ofertas into database and returns
 // last inserted Id on success.
 func AddOfertas(m *Ofertas) (id int64, err error) {
+	periodoPorDefecto(m)
 	o := orm.NewOrm()
 	id, err = o.Insert(m)
 	return
@@ -156,6 +159,7 @@ func GetAllOfertas(query map[string]string, fields []string, sortby []string, or
 // UpdateOfertas updates Ofertas by Id and returns error if
 // the record to be updated doesn't exist
 func UpdateOfertasById(m *Ofertas) (err error) {
+	periodoPorDefecto(m)
 	o := orm.NewOrm()
 	v := Ofertas{Id: m.Id}
 	// ascertain id exists in the database
@@ -166,6 +170,14 @@ func UpdateOfertasById(m *Ofertas) (err error) {
 		}
 	}
 	return
+}
+
+// periodoPorDefecto evita que un cliente que no conoce el campo escriba ''
+// y choque con el CHECK de la columna: lo que no dice periodo es por hora.
+func periodoPorDefecto(m *Ofertas) {
+	if m.PeriodoPago == "" {
+		m.PeriodoPago = "hora"
+	}
 }
 
 // DeleteOfertas deletes Ofertas by Id and returns error if
