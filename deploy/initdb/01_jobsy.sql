@@ -267,7 +267,6 @@ CREATE TABLE empleo.perfiles_empleado (
     tarifa_negociable       BOOLEAN         NOT NULL DEFAULT FALSE,
     id_modalidad_trabajo    INT             NOT NULL,        -- FK → catalogo.modalidades_trabajo
     id_turno_preferido      INT             NOT NULL,        -- FK → catalogo.turnos
-    distancia_max_km        INT,
     barrio_zona             VARCHAR(100),
     hv_visible              BOOLEAN         NOT NULL DEFAULT TRUE,
     aparecer_busquedas      BOOLEAN         NOT NULL DEFAULT TRUE,
@@ -1151,10 +1150,10 @@ INSERT INTO empleo.dias_trabajados (id_dia_semana, horas_trabajadas) VALUES
 -- id_nivel: 2=intermedio 3=experto | id_modalidad: 1=por_horas | id_turno: 1=manana 2=tarde
 INSERT INTO empleo.perfiles_empleado
     (id_usuarios, bio, id_nivel_experiencia, anios_experiencia, tarifa_hora,
-     id_modalidad_trabajo, id_turno_preferido, distancia_max_km, barrio_zona)
+     id_modalidad_trabajo, id_turno_preferido, barrio_zona)
 VALUES
-    (1, 'Soy responsable, puntual y con experiencia en hogares.', 2, 2, 18000.00, 1, 1, 10, 'Chapinero'),
-    (3, 'Experta en limpieza y organización de apartamentos.',     3, 5, 22000.00, 1, 2, 5,  'El Poblado');
+    (1, 'Soy responsable, puntual y con experiencia en hogares.', 2, 2, 18000.00, 1, 1, 'Chapinero'),
+    (3, 'Experta en limpieza y organización de apartamentos.',     3, 5, 22000.00, 1, 2, 'El Poblado');
  
 -- ---- empleo.TR_perfil_especialidades -------------------------
 INSERT INTO empleo.TR_perfil_especialidades (id_perfiles_empleado, id_especialidades) VALUES

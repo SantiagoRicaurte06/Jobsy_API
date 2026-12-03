@@ -22,6 +22,8 @@ type Credenciales struct {
 	IntentosFallidos int        `orm:"column(intentos_fallidos)"`
 	Bloqueado        bool       `orm:"column(bloqueado)"`
 	Activo           bool       `orm:"column(activo)"`
+	// VersionSesion la firma el MID en el token; subirla revoca las sesiones abiertas.
+	VersionSesion    int        `orm:"column(version_sesion)"`
 	CreadoEn         time.Time  `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
 	ActualizadoEn    time.Time  `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
 }
