@@ -22,7 +22,6 @@ type PerfilesEmpleado struct {
 	// Modalidades son todas las elegidas (nombres del front, separados por coma).
 	Modalidades        string    `orm:"column(modalidades)"`
 	IdTurnoPreferido   int       `orm:"column(id_turno_preferido)"`
-	DistanciaMaxKm     *int      `orm:"column(distancia_max_km);null"`
 	BarrioZona         *string   `orm:"column(barrio_zona);null"`
 	HvVisible          bool      `orm:"column(hv_visible)"`
 	AparecerBusquedas  bool      `orm:"column(aparecer_busquedas)"`

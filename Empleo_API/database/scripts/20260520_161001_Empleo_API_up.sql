@@ -51,7 +51,6 @@ CREATE TABLE empleo.perfiles_empleado (
     tarifa_negociable       BOOLEAN         NOT NULL DEFAULT FALSE,
     id_modalidad_trabajo    INT             NOT NULL,        -- FK → catalogo.modalidades_trabajo
     id_turno_preferido      INT             NOT NULL,        -- FK → catalogo.turnos
-    distancia_max_km        INT,
     barrio_zona             VARCHAR(100),
     hv_visible              BOOLEAN         NOT NULL DEFAULT TRUE,
     aparecer_busquedas      BOOLEAN         NOT NULL DEFAULT TRUE,
