@@ -1,0 +1,3 @@
+
+# Estado que deja deploy/pruebas/recorridos.py entre corridas
+deploy/pruebas/recorridos-estado.json
