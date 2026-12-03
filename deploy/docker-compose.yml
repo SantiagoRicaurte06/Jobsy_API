@@ -149,6 +149,8 @@ services:
       MID_RUNMODE: prod
       MID_JWT_SECRETO: ${MID_JWT_SECRETO:?falta MID_JWT_SECRETO en .env}
       MID_SECRETO_PASARELA: ${MID_SECRETO_PASARELA:-}
+      # OAuth Client ID web de Google; vacio apaga "Entrar con Google".
+      MID_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       MID_ORIGENES: ${URL_FRONT:?falta URL_FRONT en .env}
       # El MID no publica puertos: solo le llega Caddy por la red interna, asi
       # que se cree su X-Forwarded-For. Si se publica el puerto, acotar a la IP de Caddy.

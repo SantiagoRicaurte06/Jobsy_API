@@ -30,6 +30,7 @@ nano .env                  # dominio, URL del front y claves (openssl rand -base
 docker compose up -d --build
 docker compose ps          # todo "running"; mid y db "healthy"
 curl https://api.tudominio.com/api/salud
+docker compose exec -T mid sh -s < verificar-salud.sh   # MID y las 7 APIs
 ```
 
 La primera vez Postgres carga `initdb/` (esquema y datos de ejemplo) y crea el usuario
