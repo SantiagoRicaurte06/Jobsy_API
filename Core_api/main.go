@@ -2,11 +2,13 @@ package main
 
 import (
 	_ "Jobsy_API/Core_api/routers"
+	"errors"
 	"fmt"
+	"io/fs"
 	"time"
-	
+
 	"github.com/joho/godotenv"
-	
+
 	"github.com/beego/beego/v2/client/orm"
 	beego "github.com/beego/beego/v2/server/web"
 	"github.com/beego/beego/v2/server/web/filter/cors"
@@ -14,14 +16,15 @@ import (
 )
 
 func main() {
-	err:= godotenv.Load()
-	if err !=nil {
-		panic("Error cargando archivo .env")
+	// .env es opcional: con Docker Compose las variables llegan por el entorno.
+	err := godotenv.Load()
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		panic("Error cargando el archivo .env: " + err.Error())
 	}
 
 	//recargar la api.confi despues de cargar .env
 	err = beego.LoadAppConfig("ini", "conf/app.conf")
-	if err !=nil {
+	if err != nil {
 		panic(err)
 	}
 
