@@ -118,3 +118,5 @@ usuarios estan en el volumen `archivos_mid`: tambien entran en el backup.
   `UPDATE core.usuarios SET id_roles_usuarios = 1 WHERE correo = '...';`
 - La pasarela de pago necesita `MID_SECRETO_PASARELA` y que el proveedor apunte a
   `https://<DOMINIO_API>`.
+
+Fuente de verdad del catálogo y cómo agregar un estado: `docs/catalogo-fuente-de-verdad.md`.
