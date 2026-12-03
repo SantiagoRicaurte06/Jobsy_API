@@ -1,6 +1,8 @@
 package main
 
 import (
+	"errors"
+	"io/fs"
 	"time"
 
 	_ "api_crud_tienda/routers"
@@ -13,9 +15,9 @@ import (
 )
 
 func main() {
-	// cargar .env
+	// .env es opcional: con Docker Compose las variables llegan por el entorno.
 	err := godotenv.Load()
-	if err != nil {
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		panic("Error cargando el archivo .env: " + err.Error())
 	}
 

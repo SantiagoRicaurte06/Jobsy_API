@@ -2,7 +2,9 @@ package main
 
 import (
 	_ "Api_Josby/Catalogo_API/routers"
+	"errors"
 	"fmt"
+	"io/fs"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -14,9 +16,10 @@ import (
 )
 
 func main() {
+	// .env es opcional: con Docker Compose las variables llegan por el entorno.
 	err := godotenv.Load()
-	if err != nil {
-		panic("Error cargando archivo .env")
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		panic("Error cargando el archivo .env: " + err.Error())
 	}
 
 	//recargar la api.confi despues de cargar .env
