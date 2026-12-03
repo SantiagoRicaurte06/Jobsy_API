@@ -39,7 +39,7 @@ func TestEstadosCoincidenEnInitdbYMigraciones(t *testing.T) {
 		t.Fatalf("la migracion fuente tiene %d estados, se esperaban 39", len(fuente))
 	}
 	for _, ruta := range []string{
-		"../../deploy/initdb/01_jobsy.sql",
+		"../../deploy/initdb/01_jobsy_catalogos.sql",
 		"../../deploy/initdb/08_estados_completos.sql",
 		"migrations/20261202_000000_estados_completos.go",
 	} {

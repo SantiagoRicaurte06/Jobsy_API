@@ -33,11 +33,14 @@ services:
       # Los lee initdb/99_usuario_app.sh para crear el usuario de las APIs.
       JOBSY_DB_USUARIO: ${DB_USUARIO_APP:-jobsy_app}
       JOBSY_DB_CLAVE: ${DB_CLAVE_APP:?falta DB_CLAVE_APP en .env}
+      # 1 carga deploy/demo al crear el volumen (initdb/98_demo.sh). Nunca en produccion.
+      JOBSY_DEMO: ${JOBSY_DEMO:-0}
     volumes:
       # Postgres 18 guarda los datos bajo /var/lib/postgresql/<version>.
       - datos_db:/var/lib/postgresql
       # Solo se ejecuta la primera vez, con el volumen vacio.
       - ./initdb:/docker-entrypoint-initdb.d:ro
+      - ./demo:/demo:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d jobsy_api"]
       interval: 5s

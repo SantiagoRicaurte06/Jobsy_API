@@ -53,6 +53,18 @@ Cada migracion nueva se aplica a mano:
 docker compose exec -T db psql -U postgres -d jobsy_api -v ON_ERROR_STOP=1 < cambio.sql
 ```
 
+## Datos: produccion y demostracion
+
+| Conjunto | Archivos | Se carga |
+|---|---|---|
+| Esquema | `initdb/01_jobsy.sql`, `02_usuarios.sql` y cambios `04`-`20` | siempre, al crear el volumen |
+| Catalogos de produccion | `initdb/01_jobsy_catalogos.sql` (estados, tipos, roles, especialidades, metodos de pago...) | siempre; idempotente |
+| Demostracion | `demo/01_demo_base.sql` (laura, carlos, vale y sus ofertas, pedidos...), `demo/02_horarios.sql`, `demo/03_casos_estados.sql` (admin de demo, 50 empleados, un pedido por estado, reportes resuelto/cerrado con historial, notificaciones) | solo con `JOBSY_DEMO=1` al crear el volumen, o a mano: `docker compose exec -T db sh /demo/cargar.sh` |
+
+La demo es idempotente (cada archivo se omite si ya se cargo) y no trae contrasenas: en
+desarrollo las crea `MID_JOBSY/cmd/sembrar-credenciales` con la clave que se le pase.
+Evidencia de carga en base limpia: `docs/evidencia-datos-iniciales.md`.
+
 ## Retencion de la bitacora (purga controlada)
 
 `soporte.auditoria` es de solo insercion: nadie puede editar ni borrar filas, tampoco
@@ -93,8 +105,8 @@ usuarios estan en el volumen `archivos_mid`: tambien entran en el backup.
 
 ## Pendiente antes de abrirlo al publico
 
-- `initdb/01_jobsy.sql` trae datos de ejemplo (usuarios laura, carlos, vale...). Quitarlos
-  si la base de produccion debe arrancar vacia.
-- Las credenciales de esos usuarios solo las crea `sembrar-credenciales`, que es de desarrollo.
+- La base de produccion arranca **sin usuarios**: solo esquema y catalogos. El primer
+  administrador se registra desde el front y se le asigna el rol a mano:
+  `UPDATE core.usuarios SET id_roles_usuarios = 1 WHERE correo = '...';`
 - La pasarela de pago necesita `MID_SECRETO_PASARELA` y que el proveedor apunte a
   `https://<DOMINIO_API>`.
