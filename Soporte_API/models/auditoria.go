@@ -21,6 +21,8 @@ type Auditoria struct {
 	Dispositivo   string    `orm:"column(dispositivo)"`
 	PeticionId    string    `orm:"column(peticion_id)"`
 	Detalle       string    `orm:"column(detalle)"`
+	// Rol con que actuo el usuario (MID_JOBSY#90); nil en visitantes y filas viejas.
+	Rol *string `orm:"column(rol);null"`
 }
 
 func (t *Auditoria) TableName() string {
@@ -39,17 +41,38 @@ func AddAuditoria(m *Auditoria) (int64, error) {
 
 // GetAllAuditoria lista filas filtrando por igualdad (query) y por rango de
 // fecha (desde/hasta, inclusive), de la mas reciente a la mas antigua.
-func GetAllAuditoria(query map[string]string, desde, hasta *time.Time, offset, limit int64) ([]Auditoria, error) {
+// FiltroAuditoria: igualdades de ?query, rango de fechas y familia de
+// resultado (2 = 2xx, 4 = 4xx...; 0 = todas).
+type FiltroAuditoria struct {
+	Query        map[string]string
+	Desde, Hasta *time.Time
+	Familia      int
+}
+
+func (f FiltroAuditoria) consulta() orm.QuerySeter {
 	qs := orm.NewOrm().QueryTable(new(Auditoria))
-	for k, v := range query {
+	for k, v := range f.Query {
 		qs = qs.Filter(k, v)
 	}
-	if desde != nil {
-		qs = qs.Filter("CreadoEn__gte", *desde)
+	if f.Desde != nil {
+		qs = qs.Filter("CreadoEn__gte", *f.Desde)
 	}
-	if hasta != nil {
-		qs = qs.Filter("CreadoEn__lte", *hasta)
+	if f.Hasta != nil {
+		qs = qs.Filter("CreadoEn__lte", *f.Hasta)
 	}
+	if f.Familia > 0 {
+		qs = qs.Filter("Estado__gte", f.Familia*100).Filter("Estado__lt", (f.Familia+1)*100)
+	}
+	return qs
+}
+
+// ContarAuditoria da el total real de filas del filtro (MID_JOBSY#90).
+func ContarAuditoria(f FiltroAuditoria) (int64, error) {
+	return f.consulta().Count()
+}
+
+func GetAllAuditoria(f FiltroAuditoria, offset, limit int64) ([]Auditoria, error) {
+	qs := f.consulta()
 	var l []Auditoria
 	_, err := qs.OrderBy("-Id").Limit(limit, offset).All(&l)
 	return l, err
