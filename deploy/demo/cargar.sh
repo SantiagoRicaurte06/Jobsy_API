@@ -18,3 +18,5 @@ INI=$(dirname "$SEC")
 for f in "$INI"/2[1-9]_recalcular_*.sql; do
   [ -f "$f" ] && psql -v ON_ERROR_STOP=1 -q -d "$BD" -f "$f"
 done
+# Las cuentas de demostracion nacen con el correo verificado (MID_JOBSY#78).
+psql -v ON_ERROR_STOP=1 -q -d "$BD" -c "UPDATE core.credenciales SET correo_verificado_en = creado_en WHERE correo_verificado_en IS NULL;"
