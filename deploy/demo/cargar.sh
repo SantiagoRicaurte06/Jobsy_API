@@ -13,3 +13,8 @@ for f in "$DIR"/0*.sql; do
   # La demo base inserta ids fijos: las secuencias van al maximo de cada tabla.
   psql -v ON_ERROR_STOP=1 -q -d "$BD" -f "$SEC"
 done
+# Las columnas de reputacion se derivan de lo cargado (MID_JOBSY#73, #74).
+INI=$(dirname "$SEC")
+for f in "$INI"/2[1-9]_recalcular_*.sql; do
+  [ -f "$f" ] && psql -v ON_ERROR_STOP=1 -q -d "$BD" -f "$f"
+done
