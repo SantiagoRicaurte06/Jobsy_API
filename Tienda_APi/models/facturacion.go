@@ -11,28 +11,33 @@ import (
 )
 
 type Facturacion struct {
-	Id               int       `orm:"column(id_pedidos);pk;auto"`
-	IdUsuarios       int       `orm:"column(id_usuarios)"`
-	IdCarritos       *Carritos `orm:"column(id_carritos);rel(fk)"`
-	IdEstado         int       `orm:"column(id_estado)"`
-	Subtotal         float64   `orm:"column(subtotal)"`
-	DescuentoTotal   float64   `orm:"column(descuento_total)"`
-	CuponDescuento   float64   `orm:"column(cupon_descuento)"`
-	Envio            float64   `orm:"column(envio)"`
-	Total            float64   `orm:"column(total)"`
-	FacturaNombre    *string   `orm:"column(factura_nombre);null"`
-	FacturaDoc       *string   `orm:"column(factura_doc);null"`
-	FacturaCorreo    *string   `orm:"column(factura_correo);null"`
-	FacturaTelefono  *string   `orm:"column(factura_telefono);null"`
-	FacturaDireccion *string   `orm:"column(factura_direccion);null"`
-	FacturaCiudad    *string   `orm:"column(factura_ciudad);null"`
-	FacturaDpto      *string   `orm:"column(factura_dpto);null"`
-	FacturaBarrio    *string   `orm:"column(factura_barrio);null"`
-	FacturaDetalle   *string   `orm:"column(factura_detalle);null"`
-	FacturaNotas     *string   `orm:"column(factura_notas);null"`
-	Activo           bool      `orm:"column(activo)"`
-	CreadoEn         time.Time `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
-	ActualizadoEn    time.Time `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
+	Id               int        `orm:"column(id_pedidos);pk;auto"`
+	IdUsuarios       int        `orm:"column(id_usuarios)"`
+	IdCarritos       *Carritos  `orm:"column(id_carritos);rel(fk)"`
+	IdEstado         int        `orm:"column(id_estado)"`
+	Subtotal         float64    `orm:"column(subtotal)"`
+	DescuentoTotal   float64    `orm:"column(descuento_total)"`
+	CuponDescuento   float64    `orm:"column(cupon_descuento)"`
+	Envio            float64    `orm:"column(envio)"`
+	Total            float64    `orm:"column(total)"`
+	FacturaNombre    *string    `orm:"column(factura_nombre);null"`
+	FacturaDoc       *string    `orm:"column(factura_doc);null"`
+	FacturaCorreo    *string    `orm:"column(factura_correo);null"`
+	FacturaTelefono  *string    `orm:"column(factura_telefono);null"`
+	FacturaDireccion *string    `orm:"column(factura_direccion);null"`
+	FacturaCiudad    *string    `orm:"column(factura_ciudad);null"`
+	FacturaDpto      *string    `orm:"column(factura_dpto);null"`
+	FacturaBarrio    *string    `orm:"column(factura_barrio);null"`
+	FacturaDetalle   *string    `orm:"column(factura_detalle);null"`
+	FacturaNotas     *string    `orm:"column(factura_notas);null"`
+	Transportadora   *string    `orm:"column(transportadora);null"`
+	NumeroGuia       *string    `orm:"column(numero_guia);null"`
+	UrlRastreo       *string    `orm:"column(url_rastreo);null"`
+	EnviadoEn        *time.Time `orm:"column(enviado_en);type(timestamp without time zone);null"`
+	EntregadoEn      *time.Time `orm:"column(entregado_en);type(timestamp without time zone);null"`
+	Activo           bool       `orm:"column(activo)"`
+	CreadoEn         time.Time  `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
+	ActualizadoEn    time.Time  `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
 }
 
 func (t *Facturacion) TableName() string {
