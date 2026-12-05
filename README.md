@@ -42,7 +42,6 @@ Jobsy_API/
 ├── Core_api/
 ├── Empleo_API/
 ├── Soporte_API/
-├── suscripciones_API/
 ├── Tienda_APi/
 ├── Usuarios_Api/
 │
@@ -72,11 +71,6 @@ GET    /v1/generos
 POST   /v1/generos
 PUT    /v1/generos/:id
 DELETE /v1/generos/:id
-
-GET    /v1/modalidades_suscripcion
-POST   /v1/modalidades_suscripcion
-PUT    /v1/modalidades_suscripcion/:id
-DELETE /v1/modalidades_suscripcion/:id
 
 GET    /v1/modalidades_trabajo
 POST   /v1/modalidades_trabajo
@@ -170,30 +164,7 @@ DELETE /v1/reporte_mensajes/:id
 
 ---
 
-## 5. suscripciones_API
-
-### Endpoints 
-
-```http
-GET    /v1/planes
-POST   /v1/planes
-PUT    /v1/planes/:id
-DELETE /v1/planes/:id
-
-GET    /v1/plan_features
-POST   /v1/plan_features
-PUT    /v1/plan_features/:id
-DELETE /v1/plan_features/:id
-
-GET    /v1/usuarios_suscripciones
-POST   /v1/usuarios_suscripciones
-PUT    /v1/usuarios_suscripciones/:id
-DELETE /v1/usuarios_suscripciones/:id
-```
-
----
-
-## 6. Tienda_APi
+## 5. Tienda_APi
 
 ### Endpoints 
 
@@ -226,7 +197,7 @@ DELETE /v1/metodos_pago_guardados/:id
 
 ---
 
-## 7. Usuarios_Api
+## 6. Usuarios_Api
 
 ### Endpoints
 

@@ -20,6 +20,5 @@ revisar usuarios      "${URL_USUARIOS:-http://usuarios:8082}/v1/configuraciones?
 revisar empleo        "${URL_EMPLEO:-http://empleo:8083}/v1/especialidades?limit=1"
 revisar catalogo      "${URL_CATALOGO:-http://catalogo:8084}/v1/estados?limit=1"
 revisar tienda        "${URL_TIENDA:-http://tienda:8085}/v1/categorias_tienda?limit=1"
-revisar suscripciones "${URL_SUSCRIPCIONES:-http://suscripciones:8086}/v1/planes?limit=1"
 revisar soporte       "${URL_SOPORTE:-http://soporte:8087}/v1/reportes?limit=1"
 [ "$fallos" -eq 0 ] && echo "Todo responde." || { echo "$fallos servicio(s) con fallo."; exit 1; }

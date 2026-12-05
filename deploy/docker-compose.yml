@@ -113,19 +113,6 @@ services:
       CRUD_TIENDA_PGDATABASE: jobsy_api
       CRUD_TIENDA_PGSCHEMA: tienda
 
-  suscripciones:
-    <<: *api
-    build: { context: .., args: { SERVICIO: suscripciones_API } }
-    environment:
-      CRUD_SUSCRIPCIONES_HTTP_PORT: 8086
-      CRUD_SUSCRIPCIONES_RUNMODE: prod
-      CRUD_SUSCRIPCIONES_PGUSER: ${DB_USUARIO_APP:-jobsy_app}
-      CRUD_SUSCRIPCIONES_PGPASSWORD: ${DB_CLAVE_APP}
-      CRUD_SUSCRIPCIONES_PGHOST: db
-      CRUD_SUSCRIPCIONES_PGPORT: 5432
-      CRUD_SUSCRIPCIONES_PGDATABASE: jobsy_api
-      CRUD_SUSCRIPCIONES_PGSCHEMA: suscripciones
-
   soporte:
     <<: *api
     build: { context: .., args: { SERVICIO: Soporte_API } }
@@ -143,7 +130,7 @@ services:
     build:
       context: ../../MID_JOBSY
     restart: unless-stopped
-    depends_on: [core, usuarios, empleo, catalogo, tienda, suscripciones, soporte]
+    depends_on: [core, usuarios, empleo, catalogo, tienda, soporte]
     environment:
       MID_ENTORNO: prod
       MID_RUNMODE: prod
@@ -168,7 +155,6 @@ services:
       MID_URL_EMPLEO: http://empleo:8083
       MID_URL_CATALOGO: http://catalogo:8084
       MID_URL_TIENDA: http://tienda:8085
-      MID_URL_SUSCRIPCIONES: http://suscripciones:8086
       MID_URL_SOPORTE: http://soporte:8087
     volumes:
       - archivos_mid:/app/archivos
