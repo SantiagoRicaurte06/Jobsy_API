@@ -21,6 +21,7 @@ type Productos struct {
 	DescuentoPct       int               `orm:"column(descuento_pct)"`
 	Stock              int               `orm:"column(stock)"`
 	ImagenUrl          *string           `orm:"column(imagen_url);null"`
+	Imagenes           string            `orm:"column(imagenes);type(text)"`
 	EsNuevo            bool              `orm:"column(es_nuevo)"`
 	Destacado          bool              `orm:"column(destacado)"`
 	EnvioGratis        bool              `orm:"column(envio_gratis)"`
