@@ -27,6 +27,13 @@ type Credenciales struct {
 	// CodigosRecuperacion son los SHA-256 de los codigos de un solo uso del
 	// doble factor, separados por comas (Front#110).
 	CodigosRecuperacion string    `orm:"column(codigos_recuperacion)"`
+	// Verificacion del correo (MID_JOBSY#78). CorreoVerificadoEn nulo = sin verificar.
+	CorreoVerificadoEn *time.Time `orm:"column(correo_verificado_en);type(timestamp without time zone);null"`
+	CodigoVerificacion string     `orm:"column(codigo_verificacion)"`
+	CodigoExpiraEn     *time.Time `orm:"column(codigo_expira_en);type(timestamp without time zone);null"`
+	CodigoIntentos     int        `orm:"column(codigo_intentos)"`
+	CodigoEnviadoEn    *time.Time `orm:"column(codigo_enviado_en);type(timestamp without time zone);null"`
+	CodigoEnvios       int        `orm:"column(codigo_envios)"`
 	CreadoEn            time.Time `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
 	ActualizadoEn       time.Time `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
 }

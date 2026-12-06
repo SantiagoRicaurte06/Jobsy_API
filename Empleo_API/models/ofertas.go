@@ -11,40 +11,44 @@ import (
 )
 
 type Ofertas struct {
-	Id                 int             `orm:"column(id_ofertas);pk;auto"`
-	IdEmpleador        int             `orm:"column(id_empleador)"`
+	Id          int `orm:"column(id_ofertas);pk;auto"`
+	IdEmpleador int `orm:"column(id_empleador)"`
 	// null es obligatorio aqui: la columna admite NULL y sin esta marca el ORM
 	// genera un INNER JOIN en RelatedSel(), de modo que toda oferta sin dias
 	// asignados desaparece del listado. Con los datos de semilla eso dejaba
 	// GET /v1/ofertas devolviendo cero filas teniendo tres en la tabla.
-	IdDiasTrabajados   *DiasTrabajados `orm:"column(id_dias_trabajados);rel(fk);null"`
-	Titulo             string          `orm:"column(titulo)"`
-	Descripcion        *string         `orm:"column(descripcion);null"`
-	IdTipoInmueble     *TipoInmueble   `orm:"column(id_tipo_inmueble);rel(fk)"`
-	IdTamanoInmueble   *TamanoInmueble `orm:"column(id_tamano_inmueble);rel(fk)"`
-	NumHabitaciones    *int            `orm:"column(num_habitaciones);null"`
-	NumBanos           *int            `orm:"column(num_banos);null"`
-	Barrio             *string         `orm:"column(barrio);null"`
-	Direccion          string          `orm:"column(direccion)"`
-	Ciudad             string          `orm:"column(ciudad)"`
-	TarifaHora         float64         `orm:"column(tarifa_hora)"`
-	TarifaJornada      *float64        `orm:"column(tarifa_jornada);null"`
+	IdDiasTrabajados *DiasTrabajados `orm:"column(id_dias_trabajados);rel(fk);null"`
+	Titulo           string          `orm:"column(titulo)"`
+	Descripcion      *string         `orm:"column(descripcion);null"`
+	IdTipoInmueble   *TipoInmueble   `orm:"column(id_tipo_inmueble);rel(fk)"`
+	IdTamanoInmueble *TamanoInmueble `orm:"column(id_tamano_inmueble);rel(fk)"`
+	NumHabitaciones  *int            `orm:"column(num_habitaciones);null"`
+	NumBanos         *int            `orm:"column(num_banos);null"`
+	Barrio           *string         `orm:"column(barrio);null"`
+	Direccion        string          `orm:"column(direccion)"`
+	Ciudad           string          `orm:"column(ciudad)"`
+	TarifaHora       float64         `orm:"column(tarifa_hora)"`
+	TarifaJornada    *float64        `orm:"column(tarifa_jornada);null"`
 	// PeriodoPago dice a que periodo corresponde TarifaHora: hora, quincena o mes.
-	PeriodoPago        string          `orm:"column(periodo_pago)"`
-	HorarioDescripcion *string         `orm:"column(horario_descripcion);null"`
-	IdModalidadTrabajo int             `orm:"column(id_modalidad_trabajo)"`
-	InsumosCliente     bool            `orm:"column(insumos_cliente)"`
-	Vigilancia         bool            `orm:"column(vigilancia)"`
-	IdTipoMascota      int             `orm:"column(id_tipo_mascota)"`
-	CondicionesExtra   *string         `orm:"column(condiciones_extra);null"`
-	IdEstado           int             `orm:"column(id_estado)"`
-	Destacada          bool            `orm:"column(destacada)"`
-	Nueva              bool            `orm:"column(nueva)"`
-	Vistas             int             `orm:"column(vistas)"`
-	Activo             bool            `orm:"column(activo)"`
-	CreadoEn           time.Time       `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
-	ActualizadoEn      time.Time       `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
-	ExpiraEn           time.Time       `orm:"column(expira_en);type(timestamp without time zone)"`
+	PeriodoPago        string    `orm:"column(periodo_pago)"`
+	HorarioDescripcion *string   `orm:"column(horario_descripcion);null"`
+	IdModalidadTrabajo int       `orm:"column(id_modalidad_trabajo)"`
+	InsumosCliente     bool      `orm:"column(insumos_cliente)"`
+	Vigilancia         bool      `orm:"column(vigilancia)"`
+	IdTipoMascota      int       `orm:"column(id_tipo_mascota)"`
+	CondicionesExtra   *string   `orm:"column(condiciones_extra);null"`
+	IdEstado           int       `orm:"column(id_estado)"`
+	Destacada          bool      `orm:"column(destacada)"`
+	Nueva              bool      `orm:"column(nueva)"`
+	Vistas             int       `orm:"column(vistas)"`
+	Activo             bool      `orm:"column(activo)"`
+	CreadoEn           time.Time `orm:"column(creado_en);type(timestamp without time zone);auto_now_add"`
+	ActualizadoEn      time.Time `orm:"column(actualizado_en);type(timestamp without time zone);auto_now"`
+	ExpiraEn           time.Time `orm:"column(expira_en);type(timestamp without time zone)"`
+	// CerradaEn es cuando paso a cerrada; nil si nunca o si se reabrio (MID_JOBSY#89).
+	CerradaEn *time.Time `orm:"column(cerrada_en);type(timestamp without time zone);null"`
+	// Dirigida: respalda una contratacion directa; no se publico (MID_JOBSY#89).
+	Dirigida bool `orm:"column(dirigida)"`
 }
 
 func (t *Ofertas) TableName() string {
@@ -172,7 +176,7 @@ func UpdateOfertasById(m *Ofertas) (err error) {
 	return
 }
 
-// periodoPorDefecto evita que un cliente que no conoce el campo escriba ''
+// periodoPorDefecto evita que un cliente que no conoce el campo escriba ”
 // y choque con el CHECK de la columna: lo que no dice periodo es por hora.
 func periodoPorDefecto(m *Ofertas) {
 	if m.PeriodoPago == "" {

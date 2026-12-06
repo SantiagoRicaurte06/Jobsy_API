@@ -31,6 +31,9 @@ func init() {
 		// Solo insertar y listar: el historial de un reporte no se edita (MID#64).
 		beego.NSRouter("/reporte_historial", &controllers.ReporteHistorialController{}, "post:Post;get:GetAll"),
 
+		// Ajustes globales por clave (MID_JOBSY#77).
+		beego.NSRouter("/configuracion/:clave", &controllers.ConfiguracionController{}, "get:GetOne;put:Put"),
+
 		// Solo insertar y listar: la bitacora no se edita ni se borra.
 		beego.NSRouter("/auditoria", &controllers.AuditoriaController{}, "post:Post;get:GetAll"),
 	)

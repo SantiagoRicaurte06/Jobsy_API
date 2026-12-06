@@ -30,13 +30,6 @@ func init() {
 			),
 		),
 
-		// Modalidades de Suscripcion
-		beego.NSNamespace("/modalidades_suscripcion",
-			beego.NSInclude(
-				&controllers.ModalidadesSuscripcionController{},
-			),
-		),
-
 		// Niveles de Experiencia
 		beego.NSNamespace("/niveles_experiencia",
 			beego.NSInclude(

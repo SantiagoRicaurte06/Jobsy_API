@@ -18,7 +18,7 @@ type AuditoriaController struct {
 
 // filtrosAuditoria son los campos por los que se puede filtrar con ?query=.
 var filtrosAuditoria = map[string]bool{
-	"IdUsuarios": true, "Accion": true, "Ip": true, "Dispositivo": true, "PeticionId": true, "Metodo": true,
+	"IdUsuarios": true, "Accion": true, "Ip": true, "Dispositivo": true, "PeticionId": true, "Metodo": true, "Rol": true,
 }
 
 // Post inserta una fila. POST /v1/auditoria
@@ -39,7 +39,8 @@ func (c *AuditoriaController) Post() {
 	c.ServeJSON()
 }
 
-// GetAll lista filas. GET /v1/auditoria?query=Accion:x,IdUsuarios:3&desde=RFC3339&hasta=RFC3339&limit=50&offset=0
+// GetAll lista filas. GET /v1/auditoria?query=Accion:x,IdUsuarios:3&desde=RFC3339&hasta=RFC3339&resultado=4xx&limit=50&offset=0
+// Con &contar=true devuelve solo el total del filtro (MID_JOBSY#90).
 func (c *AuditoriaController) GetAll() {
 	responderError := func(msg string) {
 		c.Data["json"] = map[string]interface{}{"success": false, "status": 400, "message": msg, "data": nil}
@@ -68,6 +69,25 @@ func (c *AuditoriaController) GetAll() {
 			*destino = &t
 		}
 	}
+	f := models.FiltroAuditoria{Query: query, Desde: desde, Hasta: hasta}
+	if v := c.GetString("resultado"); v != "" {
+		if len(v) != 3 || !strings.HasSuffix(v, "xx") || v[0] < '1' || v[0] > '5' {
+			responderError("Error: resultado debe ser 1xx a 5xx")
+			return
+		}
+		f.Familia = int(v[0] - '0')
+	}
+	if contar, _ := c.GetBool("contar"); contar {
+		n, err := models.ContarAuditoria(f)
+		if err != nil {
+			logs.Error(err)
+			c.Data["json"] = map[string]interface{}{"success": false, "status": 500, "message": "Error en el servicio GetAll", "data": nil}
+		} else {
+			c.Data["json"] = map[string]interface{}{"success": true, "status": 200, "message": "Consulta exitosa", "data": n}
+		}
+		c.ServeJSON()
+		return
+	}
 	limit, err := c.GetInt64("limit", 50)
 	if err != nil || limit < 1 || limit > 500 {
 		limit = 50
@@ -77,7 +97,7 @@ func (c *AuditoriaController) GetAll() {
 		offset = 0
 	}
 
-	l, err := models.GetAllAuditoria(query, desde, hasta, offset, limit)
+	l, err := models.GetAllAuditoria(f, offset, limit)
 	if err != nil {
 		logs.Error(err)
 		c.Data["json"] = map[string]interface{}{"success": false, "status": 500, "message": "Error en el servicio GetAll", "data": nil}

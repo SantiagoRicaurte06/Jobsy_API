@@ -15,7 +15,7 @@ DO $$
 DECLARE
     e text;
 BEGIN
-    FOREACH e IN ARRAY ARRAY['catalogo','core','empleo','soporte','suscripciones','tienda','usuarios'] LOOP
+    FOREACH e IN ARRAY ARRAY['catalogo','core','empleo','soporte','tienda','usuarios'] LOOP
         EXECUTE format('GRANT USAGE ON SCHEMA %I TO %I', e, current_setting('jobsy.usuario'));
         EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA %I TO %I', e, current_setting('jobsy.usuario'));
         EXECUTE format('GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA %I TO %I', e, current_setting('jobsy.usuario'));
