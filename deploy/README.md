@@ -82,6 +82,11 @@ perfil; oferta, postulacion y contratacion; compra y reembolso demo; reporte, re
 resolucion. Con `--solo-persistencia`, tras reiniciar, comprueba que lo creado sigue ahi.
 Necesita la demo cargada y sus credenciales sembradas. Resultados: `docs/evidencia-recorridos.md`.
 
+La cuenta nueva debe verificar su correo para postularse (MID_JOBSY#78). En local, arranca el MID sin
+`MID_SMTP_HOST` para que el código quede en su log en lugar de enviarse, y pásale ese log:
+`python recorridos.py --clave Jobsy2026 --log-mid ../../../.local/mid.log`. Las versiones legales
+del registro se leen de `GET /api/legal/versiones`.
+
 ## Retencion de la bitacora (purga controlada)
 
 `soporte.auditoria` es de solo insercion: nadie puede editar ni borrar filas, tampoco

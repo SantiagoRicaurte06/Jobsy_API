@@ -47,3 +47,12 @@ En la primera ejecución fallaron dos pasos. Eran expectativas del script, no er
 - el pago con tarjeta demo se aprueba en el checkout, y confirmarlo otra vez da 409.
 
 Se corrigió el script, no el código.
+
+## Demo mínima (2026-12-06)
+Base local recreada con `initdb/` y `demo/01_demo.sql`, las 6 APIs y el MID con `iniciar-local.ps1`, y credenciales con `sembrar-credenciales` (3 creadas: admin, laura y carlos; correos marcados como verificados al relanzar `cargar.sh`).
+
+`recorridos.py --log-mid .local/mid.log` → **TODO OK** (26 pasos). Incluye el nuevo paso «verificar correo → 204» y la postulación de la cuenta recién verificada. `--solo-persistencia` tras reiniciar el MID también da **TODO OK**.
+
+Dos fallos del script, no del sistema:
+- El script mandaba la versión legal fija `2026-12`, y el MID responde 422 porque solo acepta la versión vigente (Jobsy_Front#128). Ahora la lee de `GET /api/legal/versiones`.
+- La cuenta nueva no podía postularse: 403 `CORREO_SIN_VERIFICAR` (MID_JOBSY#78). Ahora el script lee el código del log de desarrollo y confirma el correo.

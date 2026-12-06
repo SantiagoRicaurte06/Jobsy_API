@@ -10,13 +10,14 @@ con MID_JOBSY/cmd/sembrar-credenciales -password <clave>. Solo biblioteca estand
 Cada paso imprime OK/FALLA. Al final guarda en recorridos-estado.json los ids
 creados, para comprobar despues de reiniciar que siguen ahi. Sale con 1 si algo falla.
 """
-import argparse, json, sys, time, uuid, urllib.request, urllib.error
+import argparse, json, re, sys, time, uuid, urllib.request, urllib.error
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--mid", default="http://localhost:9090")
 ap.add_argument("--clave", required=True, help="clave de los usuarios demo")
 ap.add_argument("--estado", default="recorridos-estado.json")
 ap.add_argument("--solo-persistencia", action="store_true")
+ap.add_argument("--log-mid", help="log del MID en dev sin SMTP: de ahi se lee el codigo para verificar el correo nuevo (MID#78)")
 a = ap.parse_args()
 fallos = 0
 
@@ -70,12 +71,34 @@ if a.solo_persistencia:
 sello = uuid.uuid4().hex[:8]
 
 print("== 1. Registro y perfil")
+# El MID solo acepta la version vigente de cada documento (Jobsy_Front#128).
+vigentes = {v["documento"]: v["version"] for v in paso("versiones legales", "GET", "/api/legal/versiones") or []}
 correo = f"recorrido.{sello}@jobsy.co"
 paso("registro empleado", "POST", "/api/usuarios/registro",
      {"nombre": "Recorrido", "apellido": "Prueba", "email": correo, "password": a.clave, "rol": "empleado",
       "ciudad": "Bogotá", "modalidades": ["por_horas"], "aniosExperiencia": 3,
-      "aceptaciones": [{"documento": d, "version": "2026-12"} for d in ("terminos_usuarios", "tratamiento_datos", "autorizacion_perfil", "referencias_consentidas")]})
+      "aceptaciones": [{"documento": d, "version": vigentes.get(d, "")} for d in ("terminos_usuarios", "tratamiento_datos", "autorizacion_perfil", "referencias_consentidas")]})
 t_nuevo = entrar(correo)
+
+
+def codigo_de(correo):
+    """Ultimo codigo de verificacion que el MID dejo en su log para ese correo."""
+    for _ in range(20):
+        for linea in reversed(open(a.log_mid, encoding="utf-8", errors="replace").read().splitlines()):
+            if '"para":"%s"' % correo in linea and "Verifica tu correo" in linea:
+                m = re.search(r"es: (\d{6})", linea)
+                if m:
+                    return m.group(1)
+        time.sleep(0.5)
+    return None
+
+
+if a.log_mid:
+    cod = codigo_de(correo)
+    if cod:
+        paso("verificar correo", "POST", "/api/usuarios/verificacion/confirmar", {"codigo": cod}, token=t_nuevo)
+    else:
+        print("FALLA no aparecio el codigo de verificacion en", a.log_mid); fallos += 1
 perfil = paso("perfil propio", "GET", "/api/usuarios/perfil", token=t_nuevo)
 paso("editar perfil", "PUT", "/api/usuarios/perfil", {"nombre": "Recorrido", "apellido": "Editado", "telefono": "3001234567", "ciudad": "Cali"}, token=t_nuevo)
 p2 = paso("perfil editado", "GET", "/api/usuarios/perfil", token=t_nuevo)
