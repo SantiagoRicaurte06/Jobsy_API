@@ -2,10 +2,22 @@
 # Encrypt). Requisito: el DNS del dominio ya apunta a la IP del servidor y los
 # puertos 80 y 443 estan abiertos.
 {$DOMINIO_API} {
-	encode gzip
-	# Igual que maxuploadsize del MID (12 MB) con un margen para el resto del cuerpo.
-	request_body {
-		max_size 13MB
+	# Eventos en vivo (SSE, MID#85): sin compresión ni búfer, para que cada
+	# aviso salga en cuanto el MID lo escribe. La conexión dura lo que el
+	# cliente quiera; el MID manda un latido cada 25 s.
+	@eventos path /api/eventos
+	handle @eventos {
+		reverse_proxy mid:9090 {
+			flush_interval -1
+		}
 	}
-	reverse_proxy mid:9090
+
+	handle {
+		encode gzip
+		# Igual que maxuploadsize del MID (12 MB) con un margen para el resto del cuerpo.
+		request_body {
+			max_size 13MB
+		}
+		reverse_proxy mid:9090
+	}
 }
