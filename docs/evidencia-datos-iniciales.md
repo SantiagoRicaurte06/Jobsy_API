@@ -7,9 +7,8 @@ Fecha: 2026-12-02. PostgreSQL 16.9 portátil, base nueva `jobsy_limpia`.
 |---|---|---|
 | `initdb/01_jobsy.sql`, sección de esquema | DDL | `initdb/01_jobsy.sql` (solo DDL) |
 | `01_jobsy.sql`: catálogos, roles, estados, especialidades, inmuebles, métodos de pago, tipos de transacción, categorías | producción | `initdb/01_jobsy_catalogos.sql`, idempotente |
-| `01_jobsy.sql`: usuarios 1-3, perfiles, ofertas, postulaciones, contrataciones, reseñas, reportes, productos, cupones, carritos, pedidos, pagos, saldo, métodos guardados | demo | `demo/01_demo_base.sql` |
-| `initdb/06_seed_horarios.sql` | demo | `demo/02_horarios.sql` |
-| (nuevo) | casos límite y estados nuevos | `demo/03_casos_estados.sql` |
+| `01_jobsy.sql`: usuarios 1-3, perfiles, ofertas, postulaciones, contrataciones, reseñas, reportes, productos, cupones, carritos, pedidos, pagos, saldo, métodos guardados | demo | `demo/01_demo.sql` (ver «Demo mínima») |
+| `initdb/06_seed_horarios.sql` | demo | disponibilidad de laura en `demo/01_demo.sql` |
 | `catalogo.tipos` `documento_usuario/hoja_vida` | obsoleto (Front#99) | quitado de la semilla; `initdb/20_retirar_hoja_vida.sql` y su migración lo desactivan en bases existentes |
 
 Otros obsoletos revisados:
