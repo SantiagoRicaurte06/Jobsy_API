@@ -18,5 +18,14 @@ INI=$(dirname "$SEC")
 for f in "$INI"/2[1-9]_recalcular_*.sql; do
   [ -f "$f" ] && psql -v ON_ERROR_STOP=1 -q -d "$BD" -f "$f"
 done
-# Las cuentas de demostracion nacen con el correo verificado (MID_JOBSY#78).
-psql -v ON_ERROR_STOP=1 -q -d "$BD" -c "UPDATE core.credenciales SET correo_verificado_en = creado_en WHERE correo_verificado_en IS NULL;"
+# Las cuentas de demostracion nacen con el correo verificado, salvo una para
+# probar el caso sin verificar (MID_JOBSY#78). Las credenciales las crea
+# MID_JOBSY/cmd/sembrar-credenciales: relanzar este script despues.
+psql -v ON_ERROR_STOP=1 -q -d "$BD" -c "UPDATE core.credenciales SET correo_verificado_en = creado_en WHERE correo_verificado_en IS NULL AND id_usuarios <> (SELECT id_usuarios FROM core.usuarios WHERE correo = 'demo.empleado50@jobsy.co');"
+psql -v ON_ERROR_STOP=1 -q -d "$BD" -c "UPDATE core.credenciales SET correo_verificado_en = NULL WHERE id_usuarios = (SELECT id_usuarios FROM core.usuarios WHERE correo = 'demo.empleado50@jobsy.co');"
+# Consistencia (Jobsy_API#30): cualquier fila es un problema.
+PROBLEMAS=$(psql -v ON_ERROR_STOP=1 -At -F ': ' -d "$BD" -f "$DIR/verificar.sql")
+if [ -n "$PROBLEMAS" ]; then
+  echo "La demo no es consistente:"; echo "$PROBLEMAS"; exit 1
+fi
+echo "demo cargada y consistente"
