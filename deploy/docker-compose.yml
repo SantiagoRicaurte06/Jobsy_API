@@ -141,7 +141,9 @@ services:
       MID_ORIGENES: ${URL_FRONT:?falta URL_FRONT en .env}
       # El MID no publica puertos: solo le llega Caddy por la red interna, asi
       # que se cree su X-Forwarded-For. Si se publica el puerto, acotar a la IP de Caddy.
-      MID_PROXIES_CONFIABLES: ${MID_PROXIES_CONFIABLES:-172.16.0.0/12,10.0.0.0/8,192.168.0.0/16}
+      # Solo Caddy (IP fija abajo) puede fijar X-Forwarded-For: el MID registra la IP
+      # pública del cliente y nadie más la falsifica (MID_JOBSY#90).
+      MID_PROXIES_CONFIABLES: ${MID_PROXIES_CONFIABLES:-172.28.0.10/32}
       MID_URL_PUBLICA: https://${DOMINIO_API:?falta DOMINIO_API en .env}
       # Correo de recuperacion de contrasena. En prod, sin SMTP no se envia.
       MID_SMTP_HOST: ${SMTP_HOST:-}
@@ -179,7 +181,9 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - datos_caddy:/data
       - config_caddy:/config
-    networks: [interna]
+    networks:
+      interna:
+        ipv4_address: 172.28.0.10
 
 volumes:
   datos_db:
@@ -189,3 +193,8 @@ volumes:
 
 networks:
   interna:
+    ipam:
+      config:
+        # Los demás contenedores toman IP de ip_range; la .10 queda para Caddy.
+        - subnet: 172.28.0.0/24
+          ip_range: 172.28.0.128/25

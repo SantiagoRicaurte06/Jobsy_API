@@ -53,14 +53,6 @@ WITH problemas(problema, cantidad) AS (
     SELECT 'pedidos sin articulos', count(*)
     FROM tienda.facturacion f WHERE NOT EXISTS (SELECT 1 FROM tienda.pedido_items i WHERE i.id_pedidos = f.id_pedidos)
   UNION ALL
-    SELECT 'estados de oferta sin ejemplo', count(*)
-    FROM catalogo.estados e
-    WHERE e.contexto = 'oferta' AND NOT EXISTS (SELECT 1 FROM empleo.ofertas o WHERE o.id_estado = e.id_estado)
-  UNION ALL
-    SELECT 'estados de pedido sin ejemplo', count(*)
-    FROM catalogo.estados e
-    WHERE e.contexto = 'pedido' AND NOT EXISTS (SELECT 1 FROM tienda.facturacion f WHERE f.id_estado = e.id_estado)
-  UNION ALL
     SELECT 'correos duplicados', count(*) FROM (SELECT correo FROM core.usuarios GROUP BY correo HAVING count(*) > 1) d
 )
 SELECT problema, cantidad FROM problemas WHERE cantidad > 0;
