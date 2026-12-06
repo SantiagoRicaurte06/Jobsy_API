@@ -48,3 +48,27 @@ meses distintos core.usuarios    -> 13
 meses distintos contrataciones   -> 5   (hay pocas filas en la demo base)
 reseñas activas duplicadas       -> 0
 ```
+
+## Demo mínima (2026-12-06)
+Los cinco archivos `demo/01`–`05` (54 usuarios) se reemplazaron por un solo `demo/01_demo.sql`, pequeño y conectado:
+
+- **cuentas:** `admin@jobsy.co`, la empleada `laura@jobsy.co` y el empleador `carlos@jobsy.co`;
+- **ofertas de carlos:**
+  - oferta 1 cerrada: postulación aceptada, contratación completada y reseña mutua;
+  - oferta 2 activa: postulación de laura pendiente;
+- **productos:** tres, con imágenes locales `/fotos/*.webp`;
+- **pedidos:**
+  - el de laura está entregado y reseñado;
+  - el de carlos está enviado, con guía;
+- **soporte:** un reporte de laura resuelto por el admin, con mensajes e historial;
+- **otros:** avisos, aceptaciones legales y bitácora.
+
+`verificar.sql` ya no exige un ejemplo de cada estado de oferta y de pedido.
+
+Verificación sobre una base nueva (`initdb/*.sql` + `demo/cargar.sh` dos veces):
+```
+cargar.sh (1.ª)  -> demo cargada y consistente
+cargar.sh (2.ª)  -> demo ya cargada: se omite / demo cargada y consistente
+usuarios=3 productos=3 ofertas=2 pedidos=2 postulaciones=2
+laura: rating 5.00, total_resenas 1, total_trabajos 1 (derivados por initdb/21-22)
+```

@@ -60,7 +60,7 @@ docker compose exec -T db psql -U postgres -d jobsy_api -v ON_ERROR_STOP=1 < cam
 |---|---|---|
 | Esquema | `initdb/01_jobsy.sql`, `02_usuarios.sql` y cambios `04`-`29` | siempre, al crear el volumen |
 | Catalogos de produccion | `initdb/01_jobsy_catalogos.sql` (estados, tipos, roles, especialidades, metodos de pago...) | siempre; idempotente |
-| Demostracion | `demo/01_demo_base.sql` (laura, carlos, vale y sus ofertas, pedidos...), `demo/02_horarios.sql`, `demo/03_casos_estados.sql` (admin de demo, 50 empleados, un pedido por estado, reportes resuelto/cerrado con historial, notificaciones), `demo/04_historial_y_resenas.sql` (12 meses de altas para Analíticas, reseñas de producto de compradores válidos), `demo/05_segunda_auditoria.sql` (ofertas en todos los estados y vencidas, pedidos con guía, documentos en todos los estados, disponibilidad límite, productos con varias imágenes locales, empleadora sin reseñas, aceptaciones legales vigentes, bitácora de ejemplo) | solo con `JOBSY_DEMO=1` al crear el volumen, o a mano: `docker compose exec -T db sh /demo/cargar.sh` |
+| Demostracion | `demo/01_demo.sql`: tres cuentas (`admin@jobsy.co`, la empleada `laura@jobsy.co` y el empleador `carlos@jobsy.co`), dos ofertas de carlos (una cerrada con contratación terminada y reseña mutua, otra activa con la postulación de laura pendiente), tres productos, un pedido entregado y reseñado y otro en camino con guía, un reporte resuelto, avisos, aceptaciones legales y bitácora | solo con `JOBSY_DEMO=1` al crear el volumen, o a mano: `docker compose exec -T db sh /demo/cargar.sh` |
 
 La demo es idempotente (cada archivo se omite si ya se cargo) y no trae contrasenas: en
 desarrollo las crea `MID_JOBSY/cmd/sembrar-credenciales` con la clave que se le pase.
@@ -68,9 +68,8 @@ Evidencia de carga en base limpia: `docs/evidencia-datos-iniciales.md`.
 
 Al terminar, `cargar.sh` corre `demo/verificar.sql` y falla si algo no cuadra: calificaciones y
 conteos derivados de reseñas y contrataciones reales, reseñas solo sobre servicios terminados o
-compras entregadas, imágenes sin dominios externos, aceptaciones legales y un ejemplo por estado.
-Tras sembrar credenciales hay que relanzarlo: deja todas verificadas salvo
-`demo.empleado50@jobsy.co`, que queda sin verificar para probar ese caso.
+compras entregadas, imágenes sin dominios externos, aceptaciones legales y pedidos con artículos.
+Tras sembrar credenciales hay que relanzarlo para marcar los correos como verificados.
 
 La única fuente de demostración es `demo/`. El respaldo `jobsy_api_2026-11-30.sql` se retiró
 (Jobsy_API#30): traía calificaciones inventadas, productos duplicados y fotos de dominios
